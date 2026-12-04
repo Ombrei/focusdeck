@@ -6,7 +6,8 @@ import { TopBar, type AppTab } from './components/layout/TopBar';
 import { DeckLibraryView } from './components/library/DeckLibraryView';
 import { FocusSession } from './components/study/FocusSession';
 import { SyncModal } from './components/sync/SyncModal';
-import { BUILT_IN_CARDS } from './data';
+import { PaidTargetsView } from './components/targets/PaidTargetsView';
+import { BUILT_IN_CARDS, getTargetCards } from './data';
 import { useDeviceMode } from './hooks/useDeviceMode';
 import { mergeAppStates, pullFromGist, pushToGist } from './lib/gistSync';
 import {
@@ -18,9 +19,11 @@ import {
 import { loadAppState, saveAppState } from './lib/storage';
 import type {
   AppState,
+  ApplicationStatus,
   DeviceModePreference,
   EnergyLevel,
   ExamAttempt,
+  PaidInternshipTarget,
   Rating,
   StudyCard,
   TrackId,
@@ -169,6 +172,28 @@ export function App() {
     }));
   };
 
+  const handleUpdateTargetStatus = (
+    targetId: string,
+    status: ApplicationStatus,
+  ) => {
+    setAppState((prev) => ({
+      ...prev,
+      targetApplications: {
+        ...(prev.targetApplications ?? {}),
+        [targetId]: {
+          status,
+          updatedAt: Date.now(),
+        },
+      },
+    }));
+  };
+
+  const handleStartTargetSprint = (target: PaidInternshipTarget) => {
+    const targetCards = getTargetCards(target, allCards);
+    if (targetCards.length === 0) return;
+    setActiveSessionQueue(targetCards.slice(0, 10));
+  };
+
   return (
     <div className="min-h-screen">
       {!activeSessionQueue && (
@@ -246,6 +271,14 @@ export function App() {
                 progress: trimOverdueBacklog(prev.progress, 6),
               }))
             }
+          />
+        ) : activeTab === 'targets' ? (
+          <PaidTargetsView
+            allCards={allCards}
+            progress={appState.progress}
+            targetApplications={appState.targetApplications ?? {}}
+            onUpdateStatus={handleUpdateTargetStatus}
+            onStartTargetSprint={handleStartTargetSprint}
           />
         ) : activeTab === 'exam' ? (
           <MockExamView

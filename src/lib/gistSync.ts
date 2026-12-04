@@ -1,4 +1,10 @@
-import type { AppState, CardProgress, ExamAttempt, StudyCard } from '../types/study';
+import type {
+  AppState,
+  CardProgress,
+  ExamAttempt,
+  StudyCard,
+  TargetApplicationState,
+} from '../types/study';
 
 const GIST_FILENAME = 'focusdeck-progress.json';
 
@@ -37,6 +43,18 @@ export function mergeAppStates(local: AppState, remote: AppState): AppState {
     if (!examMap.has(e.id)) examMap.set(e.id, e);
   }
 
+  const mergedTargets: Record<string, TargetApplicationState> = {
+    ...(local.targetApplications ?? {}),
+  };
+  for (const [targetId, remoteTarget] of Object.entries(
+    remote.targetApplications ?? {},
+  )) {
+    const localTarget = mergedTargets[targetId];
+    if (!localTarget || remoteTarget.updatedAt > localTarget.updatedAt) {
+      mergedTargets[targetId] = remoteTarget;
+    }
+  }
+
   const localLast = local.momentum?.lastActiveDate ?? '';
   const remoteLast = remote.momentum?.lastActiveDate ?? '';
   const newerStreak =
@@ -68,6 +86,7 @@ export function mergeAppStates(local: AppState, remote: AppState): AppState {
     customCards: Array.from(customMap.values()),
     settings: local.settings,
     examHistory: Array.from(examMap.values()).sort((a, b) => b.date - a.date),
+    targetApplications: mergedTargets,
   };
 }
 

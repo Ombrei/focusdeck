@@ -210,10 +210,11 @@ export function DeckLibraryView({
           }}
         >
           <option value="all">All Tracks</option>
-          <option value="dsa">DSA</option>
-          <option value="github">GitHub Foundations</option>
-          <option value="cybersec">Cybersecurity</option>
-          <option value="custom">Custom</option>
+          {(Object.keys(TRACK_META) as TrackId[]).map((tid) => (
+            <option key={tid} value={tid}>
+              {TRACK_META[tid].label}
+            </option>
+          ))}
         </select>
 
         <select
@@ -259,9 +260,33 @@ export function DeckLibraryView({
                     </span>
                     <span style={{ color: 'var(--muted)' }}>· {card.domain}</span>
                   </div>
-                  <span className="fd-code text-[11px] capitalize" style={{ color: 'var(--muted)' }}>
-                    {status}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {card.recall.kind === 'interview' && (
+                      <span
+                        className="fd-code rounded px-1.5 py-0.5 text-[10px]"
+                        style={{
+                          backgroundColor: 'var(--surface-elevated)',
+                          color: 'var(--accent-lavender)',
+                        }}
+                      >
+                        Interview
+                      </span>
+                    )}
+                    {card.codeChallenge && (
+                      <span
+                        className="fd-code rounded px-1.5 py-0.5 text-[10px]"
+                        style={{
+                          backgroundColor: 'var(--surface-elevated)',
+                          color: 'var(--accent-teal)',
+                        }}
+                      >
+                        Code
+                      </span>
+                    )}
+                    <span className="fd-code text-[11px] capitalize" style={{ color: 'var(--muted)' }}>
+                      {status}
+                    </span>
+                  </div>
                 </div>
 
                 <h3 className="fd-display mt-2 text-lg font-semibold leading-snug">
@@ -379,6 +404,9 @@ export function DeckLibraryView({
                     style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
                   >
                     <option value="custom">Custom</option>
+                    <option value="resume">Resume & Projects Defense</option>
+                    <option value="fullstack">Full-Stack & SWE</option>
+                    <option value="interview">Behavioral & Biz/ERP</option>
                     <option value="dsa">DSA</option>
                     <option value="github">GitHub Foundations</option>
                     <option value="cybersec">Cybersecurity</option>

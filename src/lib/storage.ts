@@ -23,6 +23,7 @@ export function createDefaultState(): AppState {
       preferredCodeLang: 'javascript',
     },
     examHistory: [],
+    targetApplications: {},
   };
 }
 
@@ -49,6 +50,10 @@ export function loadAppState(): AppState {
         ...(parsed.settings ?? {}),
       },
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+      targetApplications:
+        parsed.targetApplications && typeof parsed.targetApplications === 'object'
+          ? parsed.targetApplications
+          : {},
     };
   } catch {
     return defaults;
@@ -77,6 +82,10 @@ export function parseImportedJsonState(jsonText: string): AppState | null {
       customCards: Array.isArray(parsed.customCards) ? parsed.customCards : [],
       settings: { ...defaults.settings, ...(parsed.settings ?? {}) },
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+      targetApplications:
+        parsed.targetApplications && typeof parsed.targetApplications === 'object'
+          ? parsed.targetApplications
+          : {},
     };
   } catch {
     return null;

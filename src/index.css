@@ -13,6 +13,8 @@ html[data-theme="dark"] {
   --accent-sage: #7fa88d;
   --accent-ochre: #c9a66b;
   --accent-clay: #b88b94;
+  --accent-teal: #6ba8a9;
+  --accent-lavender: #9c8ec4;
   --cta: #d98245;
   --cta-hover: #e38f55;
   --cta-text: #16110d;
@@ -32,6 +34,8 @@ html[data-theme="light"] {
   --accent-sage: #497358;
   --accent-ochre: #946f32;
   --accent-clay: #875560;
+  --accent-teal: #356f70;
+  --accent-lavender: #665891;
   --cta: #c46528;
   --cta-hover: #b35920;
   --cta-text: #fffdf9;

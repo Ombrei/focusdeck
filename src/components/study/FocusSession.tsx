@@ -22,6 +22,7 @@ import type {
 } from '../../types/study';
 import { DesktopCodeEditor } from './DesktopCodeEditor';
 import { FlashcardChallenge } from './FlashcardChallenge';
+import { InterviewDrillChallenge } from './InterviewDrillChallenge';
 import { McqChallenge } from './McqChallenge';
 import { MicroNoteCard } from './MicroNoteCard';
 import { ParsonsChallenge } from './ParsonsChallenge';
@@ -225,7 +226,11 @@ export function FocusSession({
               {useDesktopCode ? (
                 <>
                   <Smartphone className="h-3.5 w-3.5" style={{ color: 'var(--accent-blue)' }} />
-                  <span>Tap Mode</span>
+                  <span>
+                    {currentCard.recall.kind === 'interview'
+                      ? 'Interview Mode'
+                      : 'Tap Mode'}
+                  </span>
                 </>
               ) : (
                 <>
@@ -346,6 +351,12 @@ export function FocusSession({
               key={`${currentCard.id}-flash`}
               challenge={currentCard.recall}
               onRevealed={() => setReadyToRate(true)}
+            />
+          ) : currentCard.recall.kind === 'interview' ? (
+            <InterviewDrillChallenge
+              key={`${currentCard.id}-interview`}
+              challenge={currentCard.recall}
+              onCompleted={() => setReadyToRate(true)}
             />
           ) : (
             <ParsonsChallenge

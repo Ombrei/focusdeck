@@ -1,4 +1,11 @@
-export type TrackId = 'dsa' | 'github' | 'cybersec' | 'custom';
+export type TrackId =
+  | 'dsa'
+  | 'github'
+  | 'cybersec'
+  | 'resume'
+  | 'fullstack'
+  | 'interview'
+  | 'custom';
 
 export type EnergyLevel = 'low' | 'steady' | 'hyperfocus';
 
@@ -39,6 +46,17 @@ export type RecallChallenge =
       prompt: string;
       blocks: string[];
       distractorBlocks?: string[];
+      explanation: string;
+      hints: string[];
+    }
+  | {
+      kind: 'interview';
+      prompt: string;
+      targetSeconds: 60 | 90 | 120;
+      frameworkLabel?: string;
+      rubricPoints: string[];
+      modelAnswer: string;
+      followUps: { question: string; tip: string }[];
       explanation: string;
       hints: string[];
     };
@@ -118,12 +136,37 @@ export interface DomainScore {
 
 export interface ExamAttempt {
   id: string;
-  examId: 'github' | 'cybersec' | 'dsa';
+  examId: 'github' | 'cybersec' | 'dsa' | 'resume' | 'fullstack';
   date: number;
   correct: number;
   total: number;
   domainBreakdown: DomainScore[];
   missedCardIds: string[];
+}
+
+export type ApplicationStatus = 'to_apply' | 'applied' | 'interview' | 'offer';
+
+export interface TargetApplicationState {
+  status: ApplicationStatus;
+  updatedAt: number;
+}
+
+export type PayConfidence = 'confirmed' | 'typically_paid' | 'verify_pay';
+
+export interface PaidInternshipTarget {
+  id: string;
+  company: string;
+  role: string;
+  tier: 'confirmed_paid' | 'tier1_paid' | 'tier2_paid';
+  payLabel: string;
+  payConfidence: PayConfidence;
+  setup: string;
+  recommendedResume: 'swe' | 'it_sec';
+  resumeDocUrl: string;
+  keyValue: string;
+  flag?: string;
+  focusTracks: TrackId[];
+  priorityCardIds: string[];
 }
 
 export interface AppState {
@@ -133,6 +176,7 @@ export interface AppState {
   customCards: StudyCard[];
   settings: UserSettings;
   examHistory: ExamAttempt[];
+  targetApplications?: Record<string, TargetApplicationState>;
 }
 
 export interface ExamDomainSpec {

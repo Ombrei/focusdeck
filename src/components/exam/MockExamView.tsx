@@ -22,7 +22,7 @@ interface MockExamViewProps {
   onPracticeWeakAreas: (cardIds: string[]) => void;
 }
 
-type ExamTrack = 'github' | 'cybersec' | 'dsa';
+type ExamTrack = 'resume' | 'fullstack' | 'dsa' | 'cybersec' | 'github';
 
 interface ExamQuestion {
   card: StudyCard;
@@ -103,7 +103,7 @@ export function MockExamView({
   onSaveAttempt,
   onPracticeWeakAreas,
 }: MockExamViewProps) {
-  const [selectedExam, setSelectedExam] = useState<ExamTrack>('github');
+  const [selectedExam, setSelectedExam] = useState<ExamTrack>('fullstack');
   const [lengthMode, setLengthMode] = useState<'quick' | 'full'>('quick');
   const [timerEnabled, setTimerEnabled] = useState(false);
 
@@ -496,7 +496,7 @@ export function MockExamView({
           </div>
 
           <div className="flex flex-col gap-2">
-            {(['github', 'cybersec', 'dsa'] as const).map((eid) => {
+            {(['resume', 'fullstack', 'dsa', 'cybersec', 'github'] as const).map((eid) => {
               const active = selectedExam === eid;
               const meta = TRACK_META[eid];
               const trackColor = getTrackColorVar(eid);

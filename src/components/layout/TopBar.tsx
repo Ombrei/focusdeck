@@ -5,7 +5,7 @@ import type {
   ThemeMode,
 } from '../../types/study';
 
-export type AppTab = 'focus' | 'exam' | 'library';
+export type AppTab = 'focus' | 'targets' | 'exam' | 'library';
 
 interface TopBarProps {
   activeTab: AppTab;
@@ -36,6 +36,7 @@ export function TopBar({
 }: TopBarProps) {
   const navItems: { id: AppTab; label: string }[] = [
     { id: 'focus', label: 'Focus' },
+    { id: 'targets', label: 'Paid Targets' },
     { id: 'exam', label: 'Mock Exam' },
     { id: 'library', label: 'Library' },
   ];

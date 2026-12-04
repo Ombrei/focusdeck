@@ -5,6 +5,9 @@ import {
   GITHUB_FOUNDATIONS_CARDS,
 } from './githubFoundationsCards';
 import { CYBERSEC_CARDS, CYBERSEC_DOMAINS } from './cybersecCards';
+import { RESUME_DEFENSE_CARDS, RESUME_DOMAINS } from './resumeDefenseCards';
+import { FULLSTACK_DOMAINS, FULLSTACK_SWE_CARDS } from './fullstackSweCards';
+import { INTERVIEW_BIZ_CARDS } from './interviewBizCards';
 
 export { DSA_CARDS, DSA_DOMAINS } from './dsaCards';
 export {
@@ -12,14 +15,50 @@ export {
   GITHUB_FOUNDATIONS_CARDS,
 } from './githubFoundationsCards';
 export { CYBERSEC_CARDS, CYBERSEC_DOMAINS } from './cybersecCards';
+export { RESUME_DEFENSE_CARDS, RESUME_DOMAINS } from './resumeDefenseCards';
+export { FULLSTACK_DOMAINS, FULLSTACK_SWE_CARDS } from './fullstackSweCards';
+export { INTERVIEW_BIZ_CARDS } from './interviewBizCards';
+export {
+  IT_SEC_RESUME_URL,
+  PAID_INTERNSHIP_TARGETS,
+  SWE_RESUME_URL,
+  getTargetCards,
+} from './paidTargets';
 
 export const BUILT_IN_CARDS: StudyCard[] = [
+  ...RESUME_DEFENSE_CARDS,
+  ...FULLSTACK_SWE_CARDS,
+  ...INTERVIEW_BIZ_CARDS,
   ...DSA_CARDS,
   ...GITHUB_FOUNDATIONS_CARDS,
   ...CYBERSEC_CARDS,
 ];
 
 export const TRACK_META: Record<TrackId, TrackMeta> = {
+  resume: {
+    id: 'resume',
+    label: 'Resume & Projects Defense',
+    shortLabel: 'Resume',
+    description:
+      'Grounded, FocusDeck, Lalim/BFAR, Water IoT, SAP certs & Revitalize Funding.',
+    accentHex: '#D98245',
+  },
+  fullstack: {
+    id: 'fullstack',
+    label: 'Full-Stack & SWE',
+    shortLabel: 'Full-Stack',
+    description:
+      'OOP, SQL/PostgreSQL RLS, REST APIs, Docker, Testing, React & GenAI/RAG.',
+    accentHex: '#6BA8A9',
+  },
+  interview: {
+    id: 'interview',
+    label: 'Behavioral & Biz/ERP',
+    shortLabel: 'Interview',
+    description:
+      'STAR stories, Stolt-Nielsen Biz Apps, Excel/BI, Odoo ERP & IT Ops drills.',
+    accentHex: '#9C8EC4',
+  },
   dsa: {
     id: 'dsa',
     label: 'Data Structures & Algorithms',
@@ -55,6 +94,12 @@ export const TRACK_META: Record<TrackId, TrackMeta> = {
 
 export function getTrackColorVar(track: TrackId): string {
   switch (track) {
+    case 'resume':
+      return 'var(--cta)';
+    case 'fullstack':
+      return 'var(--accent-teal)';
+    case 'interview':
+      return 'var(--accent-lavender)';
     case 'dsa':
       return 'var(--accent-blue)';
     case 'github':
@@ -67,7 +112,9 @@ export function getTrackColorVar(track: TrackId): string {
 }
 
 export const EXAM_DOMAIN_MAP = {
-  github: GITHUB_EXAM_DOMAINS,
-  cybersec: CYBERSEC_DOMAINS,
+  resume: RESUME_DOMAINS,
+  fullstack: FULLSTACK_DOMAINS,
   dsa: DSA_DOMAINS,
+  cybersec: CYBERSEC_DOMAINS,
+  github: GITHUB_EXAM_DOMAINS,
 } as const;

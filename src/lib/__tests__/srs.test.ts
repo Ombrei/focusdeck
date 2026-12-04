@@ -143,4 +143,30 @@ describe('SRS & ADHD Queue Engine', () => {
     expect(merged.progress['card-a'].lastReviewedAt).toBe(5000);
     expect(merged.progress['card-a'].repetitions).toBe(3);
   });
+
+  it('merges targetApplications by latest updatedAt and tolerates legacy v1 payloads', () => {
+    const local = createDefaultState();
+    local.targetApplications = {
+      'stolt-nielsen': { status: 'applied', updatedAt: 1000 },
+      'ibm-consulting': { status: 'interview', updatedAt: 4000 },
+    };
+
+    const remoteLegacy = createDefaultState();
+    delete remoteLegacy.targetApplications;
+
+    const mergedWithLegacy = mergeAppStates(local, remoteLegacy);
+    expect(mergedWithLegacy.targetApplications?.['stolt-nielsen']?.status).toBe('applied');
+    expect(mergedWithLegacy.targetApplications?.['ibm-consulting']?.status).toBe('interview');
+
+    const remoteNewer = createDefaultState();
+    remoteNewer.targetApplications = {
+      'stolt-nielsen': { status: 'interview', updatedAt: 5000 },
+      citco: { status: 'applied', updatedAt: 2000 },
+    };
+
+    const mergedNewer = mergeAppStates(local, remoteNewer);
+    expect(mergedNewer.targetApplications?.['stolt-nielsen']?.status).toBe('interview');
+    expect(mergedNewer.targetApplications?.['ibm-consulting']?.status).toBe('interview');
+    expect(mergedNewer.targetApplications?.['citco']?.status).toBe('applied');
+  });
 });

@@ -56,12 +56,12 @@ export function HomeView({
   const hasCustom = allCards.some((c) => c.track === 'custom');
 
   const tracks: (TrackId | 'all')[] = hasCustom
-    ? ['all', 'dsa', 'github', 'cybersec', 'custom']
-    : ['all', 'dsa', 'github', 'cybersec'];
+    ? ['all', 'resume', 'fullstack', 'interview', 'dsa', 'github', 'cybersec', 'custom']
+    : ['all', 'resume', 'fullstack', 'interview', 'dsa', 'github', 'cybersec'];
 
   const trackBreakdown: TrackId[] = hasCustom
-    ? ['dsa', 'github', 'cybersec', 'custom']
-    : ['dsa', 'github', 'cybersec'];
+    ? ['resume', 'fullstack', 'interview', 'dsa', 'github', 'cybersec', 'custom']
+    : ['resume', 'fullstack', 'interview', 'dsa', 'github', 'cybersec'];
 
   const activePreset = ENERGY_PRESETS[energy];
   const activeEnergyMeta = ENERGY_OPTIONS.find((e) => e.level === energy)!;
@@ -75,8 +75,8 @@ export function HomeView({
           <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--muted)' }}>
             <span className="fd-code">
               {effectiveMode === 'mobile'
-                ? 'iOS Tap Mode · Zero-typing drills'
-                : 'Desktop Mode · Live JS & Python runner'}
+                ? 'iOS Tap Mode · Zero-typing & interview drills'
+                : 'Desktop Mode · Live JS/Python & interview drills'}
             </span>
             <span aria-hidden="true">·</span>
             <span className="fd-code">{allCards.length} cards ready</span>
