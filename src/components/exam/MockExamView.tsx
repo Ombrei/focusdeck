@@ -8,11 +8,7 @@ import {
   Target,
   XCircle,
 } from 'lucide-react';
-import {
-  EXAM_DOMAIN_MAP,
-  getTrackColorVar,
-  TRACK_META,
-} from '../../data';
+import { EXAM_DOMAIN_MAP, TRACK_META } from '../../data';
 import type { DomainScore, ExamAttempt, StudyCard } from '../../types/study';
 
 interface MockExamViewProps {
@@ -188,21 +184,34 @@ export function MockExamView({
     const pct = Math.round(
       (submittedAttempt.correct / Math.max(1, submittedAttempt.total)) * 100,
     );
-    const examColor = getTrackColorVar(submittedAttempt.examId);
     return (
-      <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 pb-24 sm:px-6">
-        <div className="fd-card flex flex-wrap items-center justify-between gap-4 p-6">
+      <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-10 pb-24 sm:px-8">
+        <div
+          className="flex flex-wrap items-end justify-between gap-6 border-b pb-6"
+          style={{ borderColor: 'var(--border)' }}
+        >
           <div>
             <div
-              className="text-xs font-bold uppercase tracking-wider"
-              style={{ color: examColor }}
+              className="fd-code text-xs font-medium uppercase tracking-wider"
+              style={{ color: 'var(--focus)' }}
             >
               {TRACK_META[submittedAttempt.examId].label}
             </div>
-            <h2 className="fd-display mt-1 text-3xl font-semibold">
-              {submittedAttempt.correct}/{submittedAttempt.total} ({pct}%)
-            </h2>
-            <p className="mt-1 text-xs" style={{ color: 'var(--muted)' }}>
+            <div className="mt-2 flex items-baseline gap-3">
+              <h2 className="fd-display fd-num text-4xl font-normal sm:text-5xl">
+                {pct}%
+              </h2>
+              <span
+                className="fd-code fd-num text-sm"
+                style={{ color: 'var(--muted)' }}
+              >
+                {submittedAttempt.correct}/{submittedAttempt.total} correct
+              </span>
+            </div>
+            <p
+              className="mt-2 max-w-[52ch] text-pretty text-xs leading-relaxed"
+              style={{ color: 'var(--muted)' }}
+            >
               {pct >= 75
                 ? 'Strong exam readiness. Review any misses below to lock them in.'
                 : 'Useful diagnostic run. Target your lowest domain with one tap.'}
@@ -214,10 +223,10 @@ export function MockExamView({
               <button
                 type="button"
                 onClick={() => onPracticeWeakAreas(submittedAttempt.missedCardIds)}
-                className="fd-btn-touch fd-cta flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
+                className="fd-btn-touch fd-cta flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
               >
-                <Target className="h-4 w-4" />
-                <span>
+                <Target className="size-4" />
+                <span className="fd-num">
                   Practice {submittedAttempt.missedCardIds.length} Missed Topic
                   {submittedAttempt.missedCardIds.length === 1 ? '' : 's'}
                 </span>
@@ -229,322 +238,433 @@ export function MockExamView({
                 setQuestions(null);
                 setSubmittedAttempt(null);
               }}
-              className="fd-btn-touch fd-surface-elevated flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
+              className="fd-btn-touch fd-surface-elevated flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="size-3.5" />
               <span>New Mock Exam</span>
             </button>
           </div>
         </div>
 
         {/* Domain Breakdown */}
-        <div className="fd-card flex flex-col gap-3 p-5 sm:p-6">
-          <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+        <div className="flex flex-col gap-3">
+          <h3
+            className="text-xs font-medium uppercase tracking-wider"
+            style={{ color: 'var(--muted)' }}
+          >
             Domain Mastery Breakdown
           </h3>
-          {submittedAttempt.domainBreakdown.map((d) => {
-            const dpct = Math.round((d.correct / Math.max(1, d.total)) * 100);
-            const barColor =
-              dpct >= 75
-                ? 'var(--accent-sage)'
-                : dpct >= 50
-                  ? 'var(--accent-ochre)'
-                  : 'var(--danger)';
-            return (
-              <div key={d.domain} className="flex flex-col gap-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="font-medium">{d.domain}</span>
-                  <span className="fd-code" style={{ color: 'var(--muted)' }}>
-                    {d.correct}/{d.total} ({dpct}%)
-                  </span>
-                </div>
-                <div className="h-[4px] w-full overflow-hidden rounded-full bg-black/20">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {submittedAttempt.domainBreakdown.map((d) => {
+              const dpct = Math.round((d.correct / Math.max(1, d.total)) * 100);
+              const barColor =
+                dpct >= 75
+                  ? 'var(--status-positive)'
+                  : dpct >= 50
+                    ? 'var(--status-caution)'
+                    : 'var(--status-danger)';
+              return (
+                <div
+                  key={d.domain}
+                  className="fd-card flex flex-col gap-2 p-4"
+                >
+                  <div className="flex justify-between gap-2 text-xs">
+                    <span className="font-medium">{d.domain}</span>
+                    <span
+                      className="fd-code fd-num shrink-0"
+                      style={{ color: 'var(--muted)' }}
+                    >
+                      {d.correct}/{d.total} ({dpct}%)
+                    </span>
+                  </div>
                   <div
-                    className="h-full rounded-full"
-                    style={{ width: `${dpct}%`, backgroundColor: barColor }}
-                  />
+                    className="h-[2px] w-full overflow-hidden"
+                    style={{ backgroundColor: 'var(--border-subtle)' }}
+                  >
+                    <div
+                      className="h-full"
+                      style={{ width: `${dpct}%`, backgroundColor: barColor }}
+                    />
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
         {/* Question-by-Question Review */}
-        <div className="flex flex-col gap-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+        <div className="fd-rule flex flex-col gap-3 pt-6">
+          <h3
+            className="text-xs font-medium uppercase tracking-wider"
+            style={{ color: 'var(--muted)' }}
+          >
             Answer Review
           </h3>
-          {questions.map((q, idx) => {
-            const pickedOrig = answers[idx];
-            const isRight = pickedOrig === q.correctOrigIdx;
-            const pickedText =
-              q.options.find((o) => o.origIdx === pickedOrig)?.text ??
-              'Not answered';
-            const correctText =
-              q.options.find((o) => o.origIdx === q.correctOrigIdx)?.text ?? '';
-            return (
-              <div key={q.card.id} className="fd-card flex flex-col gap-2 p-4">
-                <div className="flex items-center gap-2 text-xs font-bold">
-                  {isRight ? (
-                    <CheckCircle2
-                      className="h-4 w-4"
-                      style={{ color: 'var(--accent-sage)' }}
-                    />
-                  ) : (
-                    <XCircle
-                      className="h-4 w-4"
-                      style={{ color: 'var(--danger)' }}
-                    />
-                  )}
-                  <span style={{ color: 'var(--muted)' }}>
-                    Q{idx + 1} · {q.card.domain}
-                  </span>
-                </div>
-                <p className="text-sm font-medium">{q.prompt}</p>
-                {!isRight && (
-                  <div className="text-xs" style={{ color: 'var(--danger)' }}>
-                    Your answer: {pickedText}
+          <div
+            className="flex flex-col divide-y"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            {questions.map((q, idx) => {
+              const pickedOrig = answers[idx];
+              const isRight = pickedOrig === q.correctOrigIdx;
+              const pickedText =
+                q.options.find((o) => o.origIdx === pickedOrig)?.text ??
+                'Not answered';
+              const correctText =
+                q.options.find((o) => o.origIdx === q.correctOrigIdx)?.text ??
+                '';
+              return (
+                <div
+                  key={q.card.id}
+                  className="flex flex-col gap-2 py-5"
+                  style={{ borderColor: 'var(--border-subtle)' }}
+                >
+                  <div className="flex items-center gap-2 text-xs font-medium">
+                    {isRight ? (
+                      <CheckCircle2
+                        className="size-4"
+                        style={{ color: 'var(--status-positive)' }}
+                      />
+                    ) : (
+                      <XCircle
+                        className="size-4"
+                        style={{ color: 'var(--status-danger)' }}
+                      />
+                    )}
+                    <span
+                      className="fd-code fd-num"
+                      style={{ color: 'var(--muted)' }}
+                    >
+                      Q{idx + 1} · {q.card.domain}
+                    </span>
                   </div>
-                )}
-                <div className="text-xs" style={{ color: 'var(--accent-sage)' }}>
-                  Correct answer: {correctText}
+                  <p className="max-w-[60ch] text-pretty text-sm font-medium">
+                    {q.prompt}
+                  </p>
+                  {!isRight && (
+                    <div
+                      className="text-xs"
+                      style={{ color: 'var(--status-danger)' }}
+                    >
+                      Your answer: {pickedText}
+                    </div>
+                  )}
+                  <div
+                    className="text-xs"
+                    style={{ color: 'var(--status-positive)' }}
+                  >
+                    Correct answer: {correctText}
+                  </div>
+                  <div
+                    className="max-w-[60ch] text-pretty text-xs leading-relaxed"
+                    style={{ color: 'var(--muted)' }}
+                  >
+                    {q.explanation}
+                  </div>
                 </div>
-                <div className="text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-                  {q.explanation}
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
     );
   }
 
-  // Active Exam Runner
+  // Active Exam Runner (Asymmetric 8/4 split)
   if (questions && questions[currentIdx]) {
     const q = questions[currentIdx];
     const pickedOrig = answers[currentIdx];
     const isFlagged = flagged.has(currentIdx);
 
     return (
-      <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-6 pb-24 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="fd-code text-xs" style={{ color: 'var(--muted)' }}>
-            Question {currentIdx + 1} / {questions.length} ·{' '}
-            {Object.keys(answers).length} answered
-          </div>
-
-          <div className="flex items-center gap-2">
-            {timerEnabled && (
-              <span className="fd-surface-elevated fd-code flex items-center gap-1.5 px-2.5 py-1 text-xs">
-                <Clock className="h-3.5 w-3.5" style={{ color: 'var(--accent-blue)' }} />
-                {Math.floor(elapsedSeconds / 60)}:
-                {String(elapsedSeconds % 60).padStart(2, '0')}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setFlagged((prev) => {
-                  const next = new Set(prev);
-                  if (next.has(currentIdx)) next.delete(currentIdx);
-                  else next.add(currentIdx);
-                  return next;
-                });
-              }}
-              className="fd-btn-touch fd-surface-elevated flex items-center gap-1 px-3 py-1.5 text-xs font-medium"
-              style={{
-                color: isFlagged ? 'var(--accent-ochre)' : 'var(--text)',
-                borderColor: isFlagged ? 'var(--accent-ochre)' : 'var(--border)',
-              }}
-            >
-              <Flag className="h-3.5 w-3.5" />
-              <span>{isFlagged ? 'Flagged' : 'Flag'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setQuestions(null)}
-              className="fd-btn-touch rounded-lg px-3 py-1.5 text-xs font-medium hover:bg-white/5"
-              style={{ color: 'var(--muted)' }}
-            >
-              Quit
-            </button>
-          </div>
-        </div>
-
-        {/* Question Dots */}
-        <div className="flex flex-wrap gap-1.5">
-          {questions.map((_, idx) => {
-            const answered = answers[idx] !== undefined;
-            const active = idx === currentIdx;
-            const flag = flagged.has(idx);
-            return (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setCurrentIdx(idx)}
-                className="fd-code h-8 w-8 rounded-lg border text-xs font-medium transition-colors"
-                style={{
-                  borderColor: active
-                    ? 'var(--accent-blue)'
-                    : flag
-                      ? 'var(--accent-ochre)'
-                      : 'var(--border)',
-                  backgroundColor: answered
-                    ? 'color-mix(in srgb, var(--accent-blue) 18%, var(--surface))'
-                    : 'var(--surface)',
-                }}
+      <div className="mx-auto max-w-6xl px-4 py-8 pb-24 sm:px-8">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left 8 cols: Focused Question Workspace */}
+          <div className="flex flex-col gap-6 lg:col-span-8">
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="fd-code fd-num text-xs"
+                style={{ color: 'var(--focus)' }}
               >
-                {idx + 1}
+                QUESTION {String(currentIdx + 1).padStart(2, '0')} /{' '}
+                {String(questions.length).padStart(2, '0')}
+              </span>
+              <span className="text-xs" style={{ color: 'var(--muted)' }}>
+                {q.card.domain}
+              </span>
+            </div>
+
+            <p className="max-w-[60ch] text-pretty text-base leading-relaxed sm:text-lg">
+              {q.prompt}
+            </p>
+
+            <div className="flex flex-col gap-2">
+              {q.options.map((opt, displayIdx) => {
+                const selected = pickedOrig === opt.origIdx;
+                return (
+                  <button
+                    key={opt.origIdx}
+                    type="button"
+                    onClick={() =>
+                      setAnswers((prev) => ({
+                        ...prev,
+                        [currentIdx]: opt.origIdx,
+                      }))
+                    }
+                    className="fd-btn-touch flex items-start gap-3 rounded-md border px-4 py-3 text-left text-sm transition-colors"
+                    style={{
+                      borderColor: selected
+                        ? 'var(--focus)'
+                        : 'var(--border)',
+                      backgroundColor: selected
+                        ? 'var(--surface-elevated)'
+                        : 'var(--surface)',
+                    }}
+                  >
+                    <span
+                      className="fd-code mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-sm border text-xs font-medium"
+                      style={{
+                        borderColor: selected
+                          ? 'var(--focus)'
+                          : 'var(--border-subtle)',
+                        color: selected ? 'var(--focus)' : 'var(--muted)',
+                      }}
+                    >
+                      {String.fromCharCode(65 + displayIdx)}
+                    </span>
+                    <span className="max-w-[56ch] text-pretty leading-snug">
+                      {opt.text}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="fd-rule flex items-center justify-between gap-2 pt-5">
+              <button
+                type="button"
+                disabled={currentIdx === 0}
+                onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+                className="fd-btn-touch fd-surface-elevated px-4 py-2 text-xs font-medium disabled:opacity-40"
+              >
+                Previous
               </button>
-            );
-          })}
-        </div>
 
-        {/* Question Card */}
-        <div className="fd-card flex flex-col gap-4 p-6">
-          <div className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
-            {q.card.domain}
-          </div>
-          <p className="text-base leading-relaxed">{q.prompt}</p>
-
-          <div className="flex flex-col gap-2">
-            {q.options.map((opt, displayIdx) => {
-              const selected = pickedOrig === opt.origIdx;
-              return (
+              {currentIdx + 1 < questions.length ? (
                 <button
-                  key={opt.origIdx}
                   type="button"
-                  onClick={() =>
-                    setAnswers((prev) => ({
-                      ...prev,
-                      [currentIdx]: opt.origIdx,
-                    }))
-                  }
-                  className="fd-btn-touch flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-colors"
+                  onClick={() => setCurrentIdx((i) => i + 1)}
+                  className="fd-btn-touch fd-cta rounded-md px-5 py-2 text-xs font-semibold"
+                >
+                  Next Question
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={submitExam}
+                  className="fd-btn-touch fd-cta rounded-md px-5 py-2 text-xs font-semibold"
+                >
+                  Submit Mock Exam
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Right 4 cols: Navigator & Controls */}
+          <aside
+            className="flex flex-col gap-5 lg:col-span-4 lg:border-l lg:pl-8"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span
+                className="fd-code fd-num text-xs"
+                style={{ color: 'var(--muted)' }}
+              >
+                {Object.keys(answers).length}/{questions.length} answered
+              </span>
+
+              <div className="flex items-center gap-2">
+                {timerEnabled && (
+                  <span className="fd-surface-elevated fd-code fd-num flex items-center gap-1.5 px-2.5 py-1 text-xs">
+                    <Clock
+                      className="size-3.5"
+                      style={{ color: 'var(--focus)' }}
+                    />
+                    {Math.floor(elapsedSeconds / 60)}:
+                    {String(elapsedSeconds % 60).padStart(2, '0')}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFlagged((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(currentIdx)) next.delete(currentIdx);
+                      else next.add(currentIdx);
+                      return next;
+                    });
+                  }}
+                  aria-pressed={isFlagged}
+                  className="fd-btn-touch fd-surface-elevated flex items-center gap-1 px-3 py-1.5 text-xs font-medium"
                   style={{
-                    borderColor: selected
-                      ? 'var(--accent-blue)'
+                    color: isFlagged ? 'var(--status-caution)' : 'var(--text)',
+                    borderColor: isFlagged
+                      ? 'var(--status-caution)'
                       : 'var(--border)',
-                    backgroundColor: selected
-                      ? 'color-mix(in srgb, var(--accent-blue) 15%, var(--surface))'
-                      : 'var(--surface-elevated)',
                   }}
                 >
-                  <span className="fd-code fd-card flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-medium">
-                    {String.fromCharCode(65 + displayIdx)}
-                  </span>
-                  <span>{opt.text}</span>
+                  <Flag className="size-3.5" />
+                  <span>{isFlagged ? 'Flagged' : 'Flag'}</span>
                 </button>
-              );
-            })}
-          </div>
+                <button
+                  type="button"
+                  onClick={() => setQuestions(null)}
+                  className="fd-btn-touch rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--surface-elevated)]"
+                  style={{ color: 'var(--muted)' }}
+                >
+                  Quit
+                </button>
+              </div>
+            </div>
 
-          <div className="fd-rule flex items-center justify-between gap-2 pt-4">
-            <button
-              type="button"
-              disabled={currentIdx === 0}
-              onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-              className="fd-btn-touch fd-surface-elevated px-4 py-2 text-xs font-semibold disabled:opacity-40"
-            >
-              Previous
-            </button>
-
-            {currentIdx + 1 < questions.length ? (
-              <button
-                type="button"
-                onClick={() => setCurrentIdx((i) => i + 1)}
-                className="fd-btn-touch fd-cta rounded-xl px-5 py-2 text-xs font-bold"
+            <div className="fd-rule flex flex-col gap-2.5 pt-4">
+              <span
+                className="text-[11px] font-medium uppercase tracking-wider"
+                style={{ color: 'var(--faint)' }}
               >
-                Next Question
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={submitExam}
-                className="fd-btn-touch fd-cta rounded-xl px-5 py-2 text-xs font-bold"
-              >
-                Submit Mock Exam
-              </button>
-            )}
-          </div>
+                Question Map
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {questions.map((_, idx) => {
+                  const answered = answers[idx] !== undefined;
+                  const active = idx === currentIdx;
+                  const flag = flagged.has(idx);
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      aria-label={`Jump to question ${idx + 1}`}
+                      onClick={() => setCurrentIdx(idx)}
+                      className="fd-code fd-num size-8 rounded-md border text-xs font-medium transition-colors"
+                      style={{
+                        borderColor: active
+                          ? 'var(--focus)'
+                          : flag
+                            ? 'var(--status-caution)'
+                            : 'var(--border)',
+                        backgroundColor: answered
+                          ? 'var(--surface-elevated)'
+                          : 'transparent',
+                        color: active
+                          ? 'var(--focus)'
+                          : answered
+                            ? 'var(--text)'
+                            : 'var(--muted)',
+                      }}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     );
   }
 
-  // Asymmetric 2-Column Exam Launcher
+  // Asymmetric 2-Column Exam Launcher (7/5 split)
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 pb-24 sm:px-6 sm:py-10">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Left: Exam Selector & Controls */}
-        <div className="flex flex-col gap-6 lg:col-span-7">
+    <div className="mx-auto max-w-6xl px-4 py-10 pb-24 sm:px-8 sm:py-12">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+        {/* Left 7 cols: Exam Selector & Controls */}
+        <div className="flex flex-col gap-7 lg:col-span-7">
           <div>
-            <span
-              className="fd-code text-xs"
-              style={{ color: 'var(--muted)' }}
-            >
-              Untimed by default · Domain-weighted
+            <span className="fd-code text-xs" style={{ color: 'var(--focus)' }}>
+              UNTIMED BY DEFAULT · DOMAIN-WEIGHTED
             </span>
-            <h1 className="fd-display mt-1 text-3xl font-semibold leading-tight">
+            <h1 className="fd-display mt-1.5 text-3xl font-normal leading-tight sm:text-4xl">
               Certification Mock Exams
             </h1>
-            <p className="mt-1.5 text-sm" style={{ color: 'var(--muted)' }}>
+            <p
+              className="mt-2 max-w-[54ch] text-pretty text-sm"
+              style={{ color: 'var(--muted)' }}
+            >
               Practice realistic exam domains without timer panic, then drill
               only what you missed.
             </p>
           </div>
 
-          <div className="flex flex-col gap-2">
-            {(['resume', 'fullstack', 'dsa', 'cybersec', 'github'] as const).map((eid) => {
-              const active = selectedExam === eid;
-              const meta = TRACK_META[eid];
-              const trackColor = getTrackColorVar(eid);
-              return (
-                <button
-                  key={eid}
-                  type="button"
-                  onClick={() => setSelectedExam(eid)}
-                  className="fd-btn-touch flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors"
-                  style={{
-                    borderColor: active ? trackColor : 'var(--border)',
-                    backgroundColor: active
-                      ? 'var(--surface-elevated)'
-                      : 'var(--surface)',
-                  }}
-                >
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: trackColor }}
-                    />
+          <div
+            className="flex flex-col divide-y border-y"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            {(['resume', 'fullstack', 'dsa', 'cybersec', 'github'] as const).map(
+              (eid) => {
+                const active = selectedExam === eid;
+                const meta = TRACK_META[eid];
+                return (
+                  <button
+                    key={eid}
+                    type="button"
+                    onClick={() => setSelectedExam(eid)}
+                    aria-pressed={active}
+                    className="fd-btn-touch flex items-center justify-between gap-4 border-l-2 px-4 py-4 text-left transition-colors"
+                    style={{
+                      borderColor: 'var(--border-subtle)',
+                      borderLeftColor: active ? 'var(--focus)' : 'transparent',
+                      backgroundColor: active
+                        ? 'var(--surface)'
+                        : 'transparent',
+                    }}
+                  >
                     <div>
-                      <div className="text-sm font-bold">{meta.label}</div>
-                      <div className="text-xs" style={{ color: 'var(--muted)' }}>
+                      <div
+                        className="text-sm font-medium"
+                        style={{
+                          color: active ? 'var(--text)' : 'var(--muted)',
+                        }}
+                      >
+                        {meta.label}
+                      </div>
+                      <div
+                        className="mt-0.5 max-w-[52ch] text-pretty text-xs"
+                        style={{ color: 'var(--faint)' }}
+                      >
                         {meta.description}
                       </div>
                     </div>
-                  </div>
-                </button>
-              );
-            })}
+                    {active && (
+                      <span
+                        className="fd-code shrink-0 text-[11px]"
+                        style={{ color: 'var(--focus)' }}
+                      >
+                        selected
+                      </span>
+                    )}
+                  </button>
+                );
+              },
+            )}
           </div>
 
-          <div className="fd-card flex flex-col gap-4 p-5">
+          <div className="flex flex-col gap-4 pt-1">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setLengthMode('quick')}
-                className="fd-btn-touch rounded-lg border px-3.5 py-2 text-xs font-semibold"
+                aria-pressed={lengthMode === 'quick'}
+                className="fd-btn-touch rounded-md border px-3.5 py-2 text-xs font-medium"
                 style={{
                   borderColor:
-                    lengthMode === 'quick'
-                      ? 'var(--accent-blue)'
-                      : 'var(--border)',
+                    lengthMode === 'quick' ? 'var(--focus)' : 'var(--border)',
                   backgroundColor:
                     lengthMode === 'quick'
                       ? 'var(--surface-elevated)'
                       : 'transparent',
+                  color:
+                    lengthMode === 'quick' ? 'var(--text)' : 'var(--muted)',
                 }}
               >
                 Quick Check (10 Qs)
@@ -552,26 +672,30 @@ export function MockExamView({
               <button
                 type="button"
                 onClick={() => setLengthMode('full')}
-                className="fd-btn-touch rounded-lg border px-3.5 py-2 text-xs font-semibold"
+                aria-pressed={lengthMode === 'full'}
+                className="fd-btn-touch fd-num rounded-md border px-3.5 py-2 text-xs font-medium"
                 style={{
                   borderColor:
-                    lengthMode === 'full'
-                      ? 'var(--accent-blue)'
-                      : 'var(--border)',
+                    lengthMode === 'full' ? 'var(--focus)' : 'var(--border)',
                   backgroundColor:
                     lengthMode === 'full'
                       ? 'var(--surface-elevated)'
                       : 'transparent',
+                  color: lengthMode === 'full' ? 'var(--text)' : 'var(--muted)',
                 }}
               >
                 Full Bank ({mcqAvailableCount} Qs)
               </button>
 
-              <label className="ml-auto flex items-center gap-2 text-xs" style={{ color: 'var(--muted)' }}>
+              <label
+                className="ml-auto flex items-center gap-2 text-xs"
+                style={{ color: 'var(--muted)' }}
+              >
                 <input
                   type="checkbox"
                   checked={timerEnabled}
                   onChange={(e) => setTimerEnabled(e.target.checked)}
+                  style={{ accentColor: 'var(--focus)' }}
                 />
                 <span>Gentle elapsed timer</span>
               </label>
@@ -581,54 +705,74 @@ export function MockExamView({
               type="button"
               disabled={mcqAvailableCount === 0}
               onClick={startExam}
-              className="fd-btn-touch fd-cta flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-40"
+              className="fd-btn-touch fd-cta flex w-full items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-semibold disabled:opacity-40 sm:w-auto sm:self-start"
             >
               <span>Start Mock Exam</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="size-4" />
             </button>
           </div>
         </div>
 
-        {/* Right: Blueprint Weights & Past Scores */}
+        {/* Right 5 cols: Blueprint Weights & Past Scores */}
         <aside
-          className="flex flex-col gap-6 lg:col-span-5 lg:border-l lg:pl-8"
+          className="flex flex-col gap-8 lg:col-span-5 lg:border-l lg:pl-10"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <span
-              className="text-xs font-bold uppercase tracking-wider"
+              className="text-xs font-medium uppercase tracking-wider"
               style={{ color: 'var(--muted)' }}
             >
               Exam Blueprint Weights
             </span>
-            <div className="flex flex-col divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div
+              className="flex flex-col divide-y"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
               {domainSpecs.map((d) => (
                 <div
                   key={d.name}
-                  className="flex items-baseline justify-between gap-3 py-2.5 text-xs"
+                  className="flex flex-col gap-1.5 py-3 text-xs"
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
-                  <span className="font-medium">{d.name}</span>
-                  <span
-                    className="fd-code shrink-0 font-bold"
-                    style={{ color: getTrackColorVar(selectedExam) }}
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-medium">{d.name}</span>
+                    <span
+                      className="fd-code fd-num shrink-0 font-medium"
+                      style={{ color: 'var(--focus)' }}
+                    >
+                      {d.weightPercent}%
+                    </span>
+                  </div>
+                  <div
+                    className="h-[2px] w-full overflow-hidden"
+                    style={{ backgroundColor: 'var(--border-subtle)' }}
                   >
-                    {d.weightPercent}%
-                  </span>
+                    <div
+                      className="h-full"
+                      style={{
+                        width: `${d.weightPercent}%`,
+                        backgroundColor: 'var(--focus)',
+                      }}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
           {examHistory.length > 0 && (
-            <div className="fd-rule flex flex-col gap-2.5 pt-5">
+            <div className="fd-rule flex flex-col gap-2.5 pt-6">
               <span
-                className="text-xs font-bold uppercase tracking-wider"
+                className="text-xs font-medium uppercase tracking-wider"
                 style={{ color: 'var(--muted)' }}
               >
                 Recent Attempts
               </span>
-              <div className="flex flex-col divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
+              <div
+                className="flex flex-col divide-y"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
                 {examHistory.slice(0, 5).map((att) => (
                   <div
                     key={att.id}
@@ -636,15 +780,15 @@ export function MockExamView({
                     style={{ borderColor: 'var(--border-subtle)' }}
                   >
                     <div>
-                      <span className="font-bold">
+                      <span className="font-medium">
                         {TRACK_META[att.examId].shortLabel}
                       </span>{' '}
-                      <span style={{ color: 'var(--muted)' }}>
+                      <span style={{ color: 'var(--faint)' }}>
                         · {new Date(att.date).toLocaleDateString()}
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="fd-code font-medium">
+                      <span className="fd-code fd-num font-medium">
                         {att.correct}/{att.total} (
                         {Math.round((att.correct / Math.max(1, att.total)) * 100)}
                         %)
@@ -653,8 +797,8 @@ export function MockExamView({
                         <button
                           type="button"
                           onClick={() => onPracticeWeakAreas(att.missedCardIds)}
-                          className="font-semibold underline"
-                          style={{ color: 'var(--accent-blue)' }}
+                          className="fd-num font-medium underline"
+                          style={{ color: 'var(--focus)' }}
                         >
                           Drill {att.missedCardIds.length}
                         </button>

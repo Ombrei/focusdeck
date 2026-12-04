@@ -33,15 +33,18 @@ export function McqChallenge({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-base font-normal leading-relaxed">
+    <div className="flex flex-col gap-3.5">
+      <p className="max-w-[60ch] text-pretty text-base font-normal leading-relaxed">
         {challenge.prompt}
       </p>
 
       {challenge.codeSnippet && (
         <pre
-          className="fd-code overflow-x-auto rounded-xl p-3 text-xs"
-          style={{ backgroundColor: 'var(--code-bg)', color: '#EAE6DF' }}
+          className="fd-code overflow-x-auto rounded-md p-3.5 text-xs"
+          style={{
+            backgroundColor: 'var(--code-bg)',
+            color: 'var(--code-text)',
+          }}
         >
           {challenge.codeSnippet}
         </pre>
@@ -57,11 +60,11 @@ export function McqChallenge({
           let bg = 'var(--surface-elevated)';
           if (revealed) {
             if (isCorrect) {
-              borderColor = 'var(--accent-sage)';
-              bg = 'color-mix(in srgb, var(--accent-sage) 13%, var(--surface))';
+              borderColor = 'var(--status-positive)';
+              bg = 'var(--surface)';
             } else if (isPicked) {
-              borderColor = 'var(--danger)';
-              bg = 'color-mix(in srgb, var(--danger) 13%, var(--surface))';
+              borderColor = 'var(--status-danger)';
+              bg = 'var(--surface)';
             }
           }
 
@@ -71,32 +74,35 @@ export function McqChallenge({
               type="button"
               disabled={revealed || disabled}
               onClick={() => handlePick(opt.origIdx)}
-              className="fd-btn-touch flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-colors"
+              className="fd-btn-touch flex items-center justify-between gap-3 rounded-md border px-4 py-3 text-left text-sm transition-colors"
               style={{ borderColor, backgroundColor: bg }}
             >
               <div className="flex items-start gap-3">
                 <span
-                  className="fd-code mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-medium"
+                  className="fd-code mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-sm border text-xs font-medium"
                   style={{
+                    borderColor: 'var(--border-subtle)',
                     backgroundColor: 'var(--surface)',
                     color: 'var(--muted)',
                   }}
                 >
                   {String.fromCharCode(65 + displayIdx)}
                 </span>
-                <span className="leading-snug">{opt.text}</span>
+                <span className="max-w-[54ch] text-pretty leading-snug">
+                  {opt.text}
+                </span>
               </div>
 
               {revealed && isCorrect && (
                 <CheckCircle2
-                  className="h-5 w-5 shrink-0"
-                  style={{ color: 'var(--accent-sage)' }}
+                  className="size-5 shrink-0"
+                  style={{ color: 'var(--status-positive)' }}
                 />
               )}
               {revealed && isPicked && !isCorrect && (
                 <XCircle
-                  className="h-5 w-5 shrink-0"
-                  style={{ color: 'var(--danger)' }}
+                  className="size-5 shrink-0"
+                  style={{ color: 'var(--status-danger)' }}
                 />
               )}
             </button>

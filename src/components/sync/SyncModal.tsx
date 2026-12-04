@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   Cloud,
@@ -39,6 +39,15 @@ export function SyncModal({
   const [busy, setBusy] = useState(false);
   const [pasteJson, setPasteJson] = useState('');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -146,24 +155,32 @@ export function SyncModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-      <div className="fd-card max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sync and backup"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+    >
+      <div className="fd-card max-h-[90dvh] w-full max-w-lg overflow-y-auto p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Cloud className="h-5 w-5" style={{ color: 'var(--accent-blue)' }} />
-            <h2 className="fd-display text-xl font-semibold">Sync & Backup</h2>
+            <Cloud className="size-5" style={{ color: 'var(--focus)' }} />
+            <h2 className="fd-display text-xl font-normal">Sync & Backup</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 hover:bg-white/10"
+            className="fd-btn-touch flex min-w-[44px] items-center justify-center rounded-md p-1.5 transition-colors hover:bg-[var(--surface-elevated)]"
             aria-label="Close sync modal"
           >
-            <X className="h-5 w-5" />
+            <X className="size-5" />
           </button>
         </div>
 
-        <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
+        <p
+          className="mt-2 max-w-[54ch] text-pretty text-xs leading-relaxed"
+          style={{ color: 'var(--muted)' }}
+        >
           Sync your streaks, card reviews, and custom decks between iPhone and
           desktop for free using a private GitHub Gist. Your token stays only in
           this browser’s localStorage.
@@ -172,35 +189,37 @@ export function SyncModal({
         {/* Gist Sync Section */}
         <div className="fd-surface-elevated mt-4 flex flex-col gap-3 p-4">
           <label className="flex flex-col gap-1 text-xs">
-            <span className="font-semibold">
+            <span className="font-medium">
               GitHub Personal Access Token (needs only <code>gist</code> scope)
             </span>
             <input
               type="password"
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              placeholder="ghp_... or github_pat_..."
-              className="fd-btn-touch rounded-lg border px-3 py-2 text-sm"
+              placeholder="ghp_… or github_pat_…"
+              className="fd-btn-touch rounded-md border px-3 py-2 text-sm"
               style={{
                 borderColor: 'var(--border)',
                 backgroundColor: 'var(--bg)',
+                color: 'var(--text)',
               }}
             />
           </label>
 
           <label className="flex flex-col gap-1 text-xs">
-            <span className="font-semibold">
+            <span className="font-medium">
               Gist ID (leave blank to create a new one)
             </span>
             <input
               type="text"
               value={gistId}
               onChange={(e) => setGistId(e.target.value)}
-              placeholder="e.g. a1b2c3d4e5f6..."
-              className="fd-btn-touch rounded-lg border px-3 py-2 text-sm"
+              placeholder="e.g. a1b2c3d4e5f6…"
+              className="fd-btn-touch rounded-md border px-3 py-2 text-sm"
               style={{
                 borderColor: 'var(--border)',
                 backgroundColor: 'var(--bg)',
+                color: 'var(--text)',
               }}
             />
           </label>
@@ -215,6 +234,7 @@ export function SyncModal({
                   saveSyncConfig({ ...existing, autoSync: e.target.checked });
                 }
               }}
+              style={{ accentColor: 'var(--focus)' }}
             />
             <span>Auto-sync after finishing a study sprint</span>
           </label>
@@ -224,16 +244,18 @@ export function SyncModal({
               type="button"
               disabled={busy}
               onClick={handleSyncNow}
-              className="fd-btn-touch fd-cta flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold disabled:opacity-50"
+              className="fd-btn-touch fd-cta flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold disabled:opacity-50"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />
-              <span>Sync & Merge Now</span>
+              <RefreshCw
+                className={`size-3.5 ${busy ? 'animate-spin' : ''}`}
+              />
+              <span>{busy ? 'Syncing…' : 'Sync & Merge Now'}</span>
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={handleCreateGist}
-              className="fd-btn-touch rounded-xl border px-3 py-2 text-xs font-semibold disabled:opacity-50"
+              className="fd-btn-touch rounded-md border px-3 py-2 text-xs font-medium disabled:opacity-50"
               style={{ borderColor: 'var(--border)' }}
             >
               Create Sync Gist
@@ -241,7 +263,10 @@ export function SyncModal({
           </div>
 
           {existing?.lastSyncedAt && (
-            <div className="fd-code text-[11px]" style={{ color: 'var(--muted)' }}>
+            <div
+              className="fd-code fd-num text-[11px]"
+              style={{ color: 'var(--muted)' }}
+            >
               Last synced: {new Date(existing.lastSyncedAt).toLocaleString()}
             </div>
           )}
@@ -251,8 +276,8 @@ export function SyncModal({
           <div
             className="mt-3 border-l-2 py-1 pl-3 text-xs"
             style={{
-              borderColor: 'var(--accent-sage)',
-              color: 'var(--accent-sage)',
+              borderColor: 'var(--status-positive)',
+              color: 'var(--status-positive)',
             }}
           >
             {status}
@@ -261,7 +286,10 @@ export function SyncModal({
         {error && (
           <div
             className="mt-3 border-l-2 py-1 pl-3 text-xs"
-            style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}
+            style={{
+              borderColor: 'var(--status-danger)',
+              color: 'var(--status-danger)',
+            }}
           >
             {error}
           </div>
@@ -270,7 +298,7 @@ export function SyncModal({
         {/* Offline JSON Backup */}
         <div className="fd-rule mt-5 pt-4">
           <div
-            className="mb-2 text-xs font-semibold uppercase tracking-wider"
+            className="mb-2 text-xs font-medium uppercase tracking-wider"
             style={{ color: 'var(--muted)' }}
           >
             Offline JSON Export / Import
@@ -282,9 +310,12 @@ export function SyncModal({
               className="fd-btn-touch fd-surface-elevated flex items-center gap-1.5 px-3 py-2 text-xs font-medium"
             >
               {copied ? (
-                <Check className="h-3.5 w-3.5" style={{ color: 'var(--accent-sage)' }} />
+                <Check
+                  className="size-3.5"
+                  style={{ color: 'var(--status-positive)' }}
+                />
               ) : (
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="size-3.5" />
               )}
               <span>{copied ? 'Copied!' : 'Copy JSON'}</span>
             </button>
@@ -293,7 +324,7 @@ export function SyncModal({
               onClick={handleDownloadJson}
               className="fd-btn-touch fd-surface-elevated flex items-center gap-1.5 px-3 py-2 text-xs font-medium"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="size-3.5" />
               <span>Download .json</span>
             </button>
           </div>
@@ -303,20 +334,21 @@ export function SyncModal({
               rows={3}
               value={pasteJson}
               onChange={(e) => setPasteJson(e.target.value)}
-              placeholder="Paste exported JSON here to merge..."
-              className="fd-code w-full rounded-xl border p-2.5 text-xs"
+              placeholder="Paste exported JSON here to merge…"
+              className="fd-code w-full rounded-md border p-2.5 text-xs"
               style={{
                 borderColor: 'var(--border)',
                 backgroundColor: 'var(--bg)',
+                color: 'var(--text)',
               }}
             />
             <button
               type="button"
               disabled={!pasteJson.trim()}
               onClick={handleImportJson}
-              className="fd-btn-touch fd-surface-elevated flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold disabled:opacity-40"
+              className="fd-btn-touch fd-surface-elevated flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium disabled:opacity-40"
             >
-              <Upload className="h-3.5 w-3.5" />
+              <Upload className="size-3.5" />
               <span>Merge Pasted Backup</span>
             </button>
           </div>

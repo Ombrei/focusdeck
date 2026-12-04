@@ -90,23 +90,29 @@ export function ParsonsChallenge({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-base leading-snug">{challenge.prompt}</p>
-        <span className="fd-code shrink-0 text-[11px]" style={{ color: 'var(--muted)' }}>
+        <p className="max-w-[54ch] text-pretty text-base leading-snug">
+          {challenge.prompt}
+        </p>
+        <span
+          className="fd-code shrink-0 text-[11px]"
+          style={{ color: 'var(--muted)' }}
+        >
           tap to order
         </span>
       </div>
 
       {/* Selected Sequence */}
       <div
-        className="flex flex-col gap-1.5 rounded-xl border border-dashed p-3"
+        className="flex flex-col gap-1.5 rounded-md border border-dashed p-3"
         style={{ borderColor: 'var(--border)' }}
       >
         <div
           className="mb-1 flex items-center justify-between text-xs"
           style={{ color: 'var(--muted)' }}
         >
-          <span>
-            Your sequence ({selectedBlocks.length}/{challenge.blocks.length} needed)
+          <span className="fd-num">
+            Your sequence ({selectedBlocks.length}/{challenge.blocks.length}{' '}
+            needed)
           </span>
           {selectedIds.length > 0 && checked !== 'correct' && (
             <button
@@ -117,14 +123,17 @@ export function ParsonsChallenge({
               }}
               className="flex items-center gap-1 hover:underline"
             >
-              <RotateCcw className="h-3 w-3" />
+              <RotateCcw className="size-3" />
               Clear
             </button>
           )}
         </div>
 
         {selectedBlocks.length === 0 ? (
-          <div className="py-4 text-center text-xs" style={{ color: 'var(--muted)' }}>
+          <div
+            className="py-4 text-center text-xs"
+            style={{ color: 'var(--muted)' }}
+          >
             Tap steps below in the right order
           </div>
         ) : (
@@ -138,7 +147,10 @@ export function ParsonsChallenge({
                 onClick={() => toggleSelect(block.id)}
                 className="flex flex-1 items-start gap-2 text-left"
               >
-                <span className="fd-code mt-0.5 font-bold opacity-60">
+                <span
+                  className="fd-code fd-num mt-0.5 font-medium"
+                  style={{ color: 'var(--focus)' }}
+                >
                   {idx + 1}.
                 </span>
                 <span className="fd-code leading-snug">{block.text}</span>
@@ -149,28 +161,28 @@ export function ParsonsChallenge({
                     type="button"
                     disabled={idx === 0}
                     onClick={() => moveBlock(idx, -1)}
-                    className="rounded-lg p-1.5 disabled:opacity-30"
+                    className="rounded-md p-1.5 disabled:opacity-30"
                     aria-label="Move up"
                   >
-                    <ArrowUp className="h-3.5 w-3.5" />
+                    <ArrowUp className="size-3.5" />
                   </button>
                   <button
                     type="button"
                     disabled={idx === selectedBlocks.length - 1}
                     onClick={() => moveBlock(idx, 1)}
-                    className="rounded-lg p-1.5 disabled:opacity-30"
+                    className="rounded-md p-1.5 disabled:opacity-30"
                     aria-label="Move down"
                   >
-                    <ArrowDown className="h-3.5 w-3.5" />
+                    <ArrowDown className="size-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => toggleSelect(block.id)}
-                    className="rounded-lg p-1.5"
-                    style={{ color: 'var(--danger)' }}
+                    className="rounded-md p-1.5"
+                    style={{ color: 'var(--status-danger)' }}
                     aria-label="Remove step"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="size-3.5" />
                   </button>
                 </div>
               )}
@@ -190,7 +202,7 @@ export function ParsonsChallenge({
               key={block.id}
               type="button"
               onClick={() => toggleSelect(block.id)}
-              className="fd-btn-touch fd-card px-3.5 py-2.5 text-left text-xs transition-colors hover:opacity-90 sm:text-sm"
+              className="fd-btn-touch fd-card px-3.5 py-2.5 text-left text-xs transition-colors hover:border-[var(--focus)] sm:text-sm"
             >
               <span className="fd-code leading-snug">{block.text}</span>
             </button>
@@ -202,8 +214,8 @@ export function ParsonsChallenge({
         <div
           className="border-l-2 py-0.5 pl-3 text-xs"
           style={{
-            borderColor: 'var(--accent-ochre)',
-            color: 'var(--accent-ochre)',
+            borderColor: 'var(--status-caution)',
+            color: 'var(--status-caution)',
           }}
         >
           Not quite in order yet (watch out for any distractor block). Adjust or
@@ -217,16 +229,16 @@ export function ParsonsChallenge({
             type="button"
             disabled={selectedBlocks.length === 0}
             onClick={handleCheck}
-            className="fd-btn-touch fd-cta flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold disabled:opacity-40"
+            className="fd-btn-touch fd-cta flex flex-1 items-center justify-center gap-1.5 rounded-md px-4 py-2.5 text-sm font-semibold disabled:opacity-40"
           >
-            <Check className="h-4 w-4" />
+            <Check className="size-4" />
             <span>Check Order</span>
           </button>
           {checked === 'wrong' && (
             <button
               type="button"
               onClick={handleShowSolution}
-              className="fd-btn-touch fd-surface-elevated px-4 py-2.5 text-xs font-semibold"
+              className="fd-btn-touch fd-surface-elevated px-4 py-2.5 text-xs font-medium"
             >
               Reveal Order
             </button>

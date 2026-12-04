@@ -51,6 +51,11 @@ export function App() {
       'data-reduced-motion',
       String(appState.settings.reducedMotion),
     );
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      const bgColor = getComputedStyle(root).getPropertyValue('--bg').trim();
+      if (bgColor) themeMeta.setAttribute('content', bgColor);
+    }
   }, [appState.settings.theme, appState.settings.reducedMotion]);
 
   // Persist to localStorage
@@ -195,7 +200,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       {!activeSessionQueue && (
         <TopBar
           activeTab={activeTab}

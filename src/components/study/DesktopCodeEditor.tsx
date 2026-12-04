@@ -60,7 +60,7 @@ export function DesktopCodeEditor({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="fd-surface-elevated flex items-center gap-1 p-1">
           {(['javascript', 'python'] as const).map((l) => (
@@ -68,7 +68,7 @@ export function DesktopCodeEditor({
               key={l}
               type="button"
               onClick={() => onChangeLang(l)}
-              className="rounded-lg px-3 py-1 text-xs font-semibold transition-colors"
+              className="rounded-sm px-3 py-1 text-xs font-medium transition-colors"
               style={{
                 backgroundColor:
                   lang === l ? 'var(--surface)' : 'transparent',
@@ -83,17 +83,20 @@ export function DesktopCodeEditor({
         <button
           type="button"
           onClick={onSwitchToTapDrill}
-          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium hover:bg-white/5"
+          className="fd-btn-touch flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--surface-elevated)]"
           style={{ color: 'var(--muted)' }}
         >
-          <Smartphone className="h-3.5 w-3.5" style={{ color: 'var(--accent-blue)' }} />
+          <Smartphone className="size-3.5" style={{ color: 'var(--focus)' }} />
           <span>Low energy? Switch to Tap Drill</span>
         </button>
       </div>
 
-      <p className="text-sm leading-relaxed">{challenge.prompt}</p>
+      <p className="max-w-[58ch] text-pretty text-sm leading-relaxed">
+        {challenge.prompt}
+      </p>
 
       <textarea
+        aria-label="Code solution editor"
         value={code}
         onChange={(e) => setCode(e.target.value)}
         spellCheck={false}
@@ -108,15 +111,16 @@ export function DesktopCodeEditor({
             const next = code.slice(0, start) + indent + code.slice(end);
             setCode(next);
             requestAnimationFrame(() => {
-              target.selectionStart = target.selectionEnd = start + indent.length;
+              target.selectionStart = target.selectionEnd =
+                start + indent.length;
             });
           }
         }}
-        className="fd-code w-full rounded-xl border p-3.5 text-xs leading-relaxed focus:outline-none sm:text-sm"
+        className="fd-code w-full rounded-md border p-3.5 text-xs leading-relaxed sm:text-sm"
         style={{
           borderColor: 'var(--border)',
           backgroundColor: 'var(--code-bg)',
-          color: '#EAE6DF',
+          color: 'var(--code-text)',
         }}
       />
 
@@ -125,14 +129,14 @@ export function DesktopCodeEditor({
           type="button"
           disabled={running}
           onClick={handleRun}
-          className="fd-btn-touch fd-cta flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold disabled:opacity-50"
+          className="fd-btn-touch fd-cta flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold disabled:opacity-50"
         >
-          <Play className="h-4 w-4 fill-current" />
+          <Play className="size-4 fill-current" />
           <span>
             {running
               ? lang === 'python'
-                ? 'Loading Python & Running...'
-                : 'Running Tests...'
+                ? 'Loading Python & Running…'
+                : 'Running Tests…'
               : 'Run Test Cases'}
           </span>
         </button>
@@ -147,7 +151,7 @@ export function DesktopCodeEditor({
           }}
           className="fd-btn-touch fd-surface-elevated flex items-center gap-1.5 px-3 py-2 text-xs font-medium"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
+          <RotateCcw className="size-3.5" />
           <span>Reset</span>
         </button>
 
@@ -156,7 +160,7 @@ export function DesktopCodeEditor({
           onClick={() => setShowSolution((s) => !s)}
           className="fd-btn-touch fd-surface-elevated flex items-center gap-1.5 px-3 py-2 text-xs font-medium"
         >
-          <Eye className="h-3.5 w-3.5" />
+          <Eye className="size-3.5" />
           <span>{showSolution ? 'Hide Solution' : 'Peek Solution'}</span>
         </button>
       </div>
@@ -164,11 +168,11 @@ export function DesktopCodeEditor({
       {showSolution && (
         <div
           className="fd-pop border-l-2 py-1 pl-3.5"
-          style={{ borderColor: 'var(--accent-blue)' }}
+          style={{ borderColor: 'var(--focus)' }}
         >
           <div
-            className="mb-1.5 flex items-center justify-between text-xs font-semibold"
-            style={{ color: 'var(--accent-blue)' }}
+            className="mb-1.5 flex items-center justify-between text-xs font-medium"
+            style={{ color: 'var(--focus)' }}
           >
             <span>Reference Solution ({challenge.bigO})</span>
             <button
@@ -186,8 +190,11 @@ export function DesktopCodeEditor({
             </button>
           </div>
           <pre
-            className="fd-code overflow-x-auto rounded-lg p-3 text-xs leading-relaxed"
-            style={{ backgroundColor: 'var(--code-bg)', color: '#EAE6DF' }}
+            className="fd-code overflow-x-auto rounded-md p-3 text-xs leading-relaxed"
+            style={{
+              backgroundColor: 'var(--code-bg)',
+              color: 'var(--code-text)',
+            }}
           >
             {lang === 'javascript' ? challenge.solutionJs : challenge.solutionPy}
           </pre>
@@ -196,12 +203,13 @@ export function DesktopCodeEditor({
 
       {result && (
         <div className="fd-pop fd-surface-elevated flex flex-col gap-2 p-3.5">
-          <div className="flex items-center justify-between text-xs font-bold">
+          <div className="flex items-center justify-between text-xs font-medium">
             <span
+              className="fd-num"
               style={{
                 color: result.passedAll
-                  ? 'var(--accent-sage)'
-                  : 'var(--accent-ochre)',
+                  ? 'var(--status-positive)'
+                  : 'var(--status-caution)',
               }}
             >
               {result.passedAll
@@ -210,18 +218,18 @@ export function DesktopCodeEditor({
                   ? 'Execution error'
                   : `${result.results.filter((r) => r.passed).length}/${result.results.length} test cases passed`}
             </span>
-            <span className="fd-code" style={{ color: 'var(--muted)' }}>
+            <span className="fd-code fd-num" style={{ color: 'var(--muted)' }}>
               {result.runtimeMs} ms
             </span>
           </div>
 
           {result.fatalError && (
             <pre
-              className="fd-code overflow-x-auto rounded-lg p-2.5 text-xs"
+              className="fd-code overflow-x-auto rounded-md border p-2.5 text-xs"
               style={{
-                backgroundColor:
-                  'color-mix(in srgb, var(--danger) 14%, var(--surface))',
-                color: 'var(--danger)',
+                borderColor: 'var(--status-danger)',
+                backgroundColor: 'var(--surface)',
+                color: 'var(--status-danger)',
               }}
             >
               {result.fatalError}
@@ -231,30 +239,33 @@ export function DesktopCodeEditor({
           {result.results.map((tc, i) => (
             <div
               key={i}
-              className="flex flex-col gap-1 rounded-lg border px-3 py-2 text-xs"
+              className="flex flex-col gap-1 rounded-md border px-3 py-2 text-xs"
               style={{
-                borderColor: tc.passed ? 'var(--accent-sage)' : 'var(--danger)',
-                backgroundColor: tc.passed
-                  ? 'color-mix(in srgb, var(--accent-sage) 10%, var(--surface))'
-                  : 'color-mix(in srgb, var(--danger) 10%, var(--surface))',
+                borderColor: tc.passed
+                  ? 'var(--status-positive)'
+                  : 'var(--status-danger)',
+                backgroundColor: 'var(--surface)',
               }}
             >
-              <div className="flex items-center gap-2 font-semibold">
+              <div className="flex items-center gap-2 font-medium">
                 {tc.passed ? (
                   <CheckCircle2
-                    className="h-4 w-4"
-                    style={{ color: 'var(--accent-sage)' }}
+                    className="size-4"
+                    style={{ color: 'var(--status-positive)' }}
                   />
                 ) : (
                   <XCircle
-                    className="h-4 w-4"
-                    style={{ color: 'var(--danger)' }}
+                    className="size-4"
+                    style={{ color: 'var(--status-danger)' }}
                   />
                 )}
                 <span>{tc.label}</span>
               </div>
               {!tc.passed && (
-                <div className="fd-code pl-6 text-[11px]" style={{ color: 'var(--muted)' }}>
+                <div
+                  className="fd-code pl-6 text-[11px]"
+                  style={{ color: 'var(--muted)' }}
+                >
                   {tc.error
                     ? `Error: ${tc.error}`
                     : `Expected ${JSON.stringify(tc.expected)}, got ${JSON.stringify(tc.actual)}`}
@@ -264,8 +275,18 @@ export function DesktopCodeEditor({
           ))}
 
           {result.logs.length > 0 && (
-            <div className="rounded-lg bg-black/25 p-2 text-[11px]">
-              <div className="mb-0.5 font-semibold" style={{ color: 'var(--muted)' }}>
+            <div
+              className="rounded-md border p-2 text-[11px]"
+              style={{
+                borderColor: 'var(--border-subtle)',
+                backgroundColor: 'var(--code-bg)',
+                color: 'var(--code-text)',
+              }}
+            >
+              <div
+                className="mb-0.5 font-medium"
+                style={{ color: 'var(--muted)' }}
+              >
                 Console output:
               </div>
               <pre className="fd-code whitespace-pre-wrap">

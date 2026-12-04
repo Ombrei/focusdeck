@@ -25,12 +25,12 @@ export function FlashcardChallenge({
     <div className="flex flex-col gap-4">
       <div className="fd-surface-elevated p-4">
         <div
-          className="mb-1 text-[11px] font-bold uppercase tracking-wider"
+          className="mb-1 text-[11px] font-medium uppercase tracking-wider"
           style={{ color: 'var(--muted)' }}
         >
           Active Recall
         </div>
-        <p className="whitespace-pre-line text-base leading-relaxed">
+        <p className="max-w-[58ch] whitespace-pre-line text-pretty text-base leading-relaxed">
           {challenge.prompt}
         </p>
       </div>
@@ -39,23 +39,23 @@ export function FlashcardChallenge({
         <button
           type="button"
           onClick={handleReveal}
-          className="fd-btn-touch fd-cta flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold"
+          className="fd-btn-touch fd-cta flex items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold"
         >
-          <Eye className="h-4 w-4" />
+          <Eye className="size-4" />
           <span>Reveal Answer</span>
         </button>
       ) : (
         <div
           className="fd-pop border-l-2 py-1 pl-4"
-          style={{ borderColor: 'var(--accent-sage)' }}
+          style={{ borderColor: 'var(--status-positive)' }}
         >
           <div
-            className="mb-1 text-[11px] font-bold uppercase tracking-wider"
-            style={{ color: 'var(--accent-sage)' }}
+            className="mb-1 text-[11px] font-medium uppercase tracking-wider"
+            style={{ color: 'var(--status-positive)' }}
           >
             Answer
           </div>
-          <p className="whitespace-pre-line text-sm font-medium leading-relaxed">
+          <p className="max-w-[58ch] whitespace-pre-line text-pretty text-sm font-medium leading-relaxed">
             {challenge.answer}
           </p>
         </div>

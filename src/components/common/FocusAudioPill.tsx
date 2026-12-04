@@ -71,21 +71,23 @@ export function FocusAudioPill() {
 
   if (!expanded) {
     return (
-      <div className="fixed bottom-4 right-4 z-40">
+      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40">
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="fd-btn-touch fd-card flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium"
+          aria-label="Open focus timer and ambient audio"
+          className="fd-btn-touch fd-card flex items-center gap-2 rounded-md px-3.5 py-2 text-xs font-medium shadow-sm transition-colors hover:border-[var(--focus)]"
         >
-          <Timer className="h-4 w-4" style={{ color: 'var(--accent-blue)' }} />
-          <span className={timerMode !== 'off' ? 'fd-code' : ''}>
+          <Timer className="size-4" style={{ color: 'var(--focus)' }} />
+          <span className={timerMode !== 'off' ? 'fd-code fd-num' : ''}>
             {timerMode !== 'off' ? formatClock(seconds) : 'Focus Timer'}
           </span>
-          <span className="opacity-40">·</span>
+          <span style={{ color: 'var(--faint)' }}>·</span>
           <Headphones
-            className="h-4 w-4"
+            className="size-4"
             style={{
-              color: preset !== 'off' ? 'var(--accent-sage)' : 'var(--muted)',
+              color:
+                preset !== 'off' ? 'var(--status-positive)' : 'var(--muted)',
             }}
           />
         </button>
@@ -94,11 +96,11 @@ export function FocusAudioPill() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 w-72 sm:w-80">
-      <div className="fd-card flex flex-col gap-3 p-4">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 w-72 sm:w-80">
+      <div className="fd-card flex flex-col gap-3 p-4 shadow-md">
         <div className="flex items-center justify-between">
           <span
-            className="text-[11px] font-bold uppercase tracking-wider"
+            className="text-[11px] font-medium uppercase tracking-wider"
             style={{ color: 'var(--muted)' }}
           >
             Body-Double Timer & Audio
@@ -106,10 +108,10 @@ export function FocusAudioPill() {
           <button
             type="button"
             onClick={() => setExpanded(false)}
-            className="rounded-lg p-1 hover:bg-white/10"
+            className="fd-btn-touch flex min-w-[44px] items-center justify-center rounded-md p-1 transition-colors hover:bg-[var(--surface-elevated)]"
             aria-label="Minimize focus pill"
           >
-            <ChevronDown className="h-4 w-4" />
+            <ChevronDown className="size-4" />
           </button>
         </div>
 
@@ -128,14 +130,14 @@ export function FocusAudioPill() {
                 key={opt.id}
                 type="button"
                 onClick={() => selectTimerMode(opt.id)}
-                className="rounded-lg py-1.5 text-xs font-medium"
+                className="fd-num rounded-md py-1.5 text-xs font-medium transition-colors"
                 style={{
                   backgroundColor:
                     timerMode === opt.id
-                      ? 'var(--accent-blue)'
+                      ? 'var(--focus)'
                       : 'var(--surface-elevated)',
                   color:
-                    timerMode === opt.id ? '#11161C' : 'var(--text)',
+                    timerMode === opt.id ? 'var(--focus-text)' : 'var(--text)',
                 }}
               >
                 {opt.label}
@@ -145,29 +147,29 @@ export function FocusAudioPill() {
 
           {timerMode !== 'off' && (
             <div className="fd-surface-elevated flex items-center justify-between px-3 py-2">
-              <span className="fd-code text-base font-medium">
+              <span className="fd-code fd-num text-base font-medium">
                 {formatClock(seconds)}
               </span>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setRunning((r) => !r)}
-                  className="rounded-lg p-1.5 hover:bg-white/10"
+                  className="rounded-md p-1.5 transition-colors hover:bg-[var(--surface)]"
                   aria-label={running ? 'Pause timer' : 'Resume timer'}
                 >
                   {running ? (
-                    <Pause className="h-4 w-4" />
+                    <Pause className="size-4" />
                   ) : (
-                    <Play className="h-4 w-4" />
+                    <Play className="size-4" />
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={() => selectTimerMode(timerMode)}
-                  className="rounded-lg p-1.5 hover:bg-white/10"
+                  className="rounded-md p-1.5 transition-colors hover:bg-[var(--surface)]"
                   aria-label="Reset timer"
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw className="size-4" />
                 </button>
               </div>
             </div>
@@ -178,7 +180,7 @@ export function FocusAudioPill() {
         <div className="fd-rule flex flex-col gap-2 pt-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium">Ambient Focus Sound</span>
-            <span style={{ color: 'var(--muted)' }}>
+            <span className="fd-code" style={{ color: 'var(--muted)' }}>
               {preset === 'off' ? 'Silent' : preset}
             </span>
           </div>
@@ -195,13 +197,14 @@ export function FocusAudioPill() {
                 key={opt.id}
                 type="button"
                 onClick={() => handlePreset(opt.id)}
-                className="rounded-lg py-1.5 text-xs font-medium"
+                className="rounded-md py-1.5 text-xs font-medium transition-colors"
                 style={{
                   backgroundColor:
                     preset === opt.id
-                      ? 'var(--accent-sage)'
+                      ? 'var(--focus)'
                       : 'var(--surface-elevated)',
-                  color: preset === opt.id ? '#111813' : 'var(--text)',
+                  color:
+                    preset === opt.id ? 'var(--focus-text)' : 'var(--text)',
                 }}
               >
                 {opt.label}
@@ -211,8 +214,9 @@ export function FocusAudioPill() {
 
           {preset !== 'off' && (
             <label className="flex items-center gap-2 text-xs">
-              <Volume2 className="h-3.5 w-3.5 shrink-0" />
+              <Volume2 className="size-3.5 shrink-0" />
               <input
+                aria-label="Ambient audio volume"
                 type="range"
                 min={0.04}
                 max={0.8}
@@ -220,7 +224,7 @@ export function FocusAudioPill() {
                 value={volume}
                 onChange={(e) => handleVolume(Number(e.target.value))}
                 className="w-full"
-                style={{ accentColor: 'var(--accent-sage)' }}
+                style={{ accentColor: 'var(--focus)' }}
               />
             </label>
           )}
